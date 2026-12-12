@@ -1,386 +1,124 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StudyFlow AI — Study Material Organizer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyFlow AI - Organize, Summarize & Master</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f6f7fb;color:#111}
+header{background:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.06);position:sticky;top:0}
+.logo{font-weight:900;font-size:22px}
+.logo span{color:#7c3aed}
+.btn{background:#7c3aed;color:#fff;border:none;padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:700}
+.btn2{background:#111;color:#fff;border:none;padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:700}
+.container{max-width:1100px;margin:0 auto;padding:20px}
+.hero{background:#111;color:#fff;border-radius:20px;padding:35px;text-align:center}
+.hero h1{font-size:32px;line-height:1.2}
+.hero h1 b{color:#c4b5fd}
+.hero p{opacity:.8;margin:15px 0 20px}
+.pill{display:inline-block;background:#fff;color:#111;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin:20px 0}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.card h3{margin-bottom:8px}
+.card p{font-size:14px;color:#555;line-height:1.5}
+.big{font-size:28px;font-weight:900}
+.small{font-size:13px;color:#666}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:10px;font-size:14px}
+.subject{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:14px;border-radius:12px;margin-top:10px}
+.badge{padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.purple{background:#ede9fe;color:#6d28d9}
+.green{background:#dcfce7;color:#15803d}
+.blue{background:#dbeafe;color:#1d4ed8}
+.orange{background:#ffedd5;color:#ea580c}
+.progress{height:8px;background:#eee;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar{height:100%;background:#7c3aed}
+.upload{border:2px dashed #c4b5fd;background:#faf5ff;border-radius:16px;padding:25px;text-align:center;margin-top:15px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.hero h1{font-size:26px}}
+</style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Mobile Sidebar Backdrop -->
-    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
-    <!-- Left Sidebar (Dashboard & Navigation) -->
-    <aside id="sidebar" class="sidebar">
-      <div class="sidebar-header">
-        <div class="workspace-badge">
-          <span class="workspace-icon">📚</span>
-          <div>
-            <div class="workspace-title">StudyFlow AI</div>
-            <div class="workspace-sub">Student Workspace</div>
-          </div>
-        </div>
-        <button class="icon-btn mobile-only" onclick="toggleSidebar(false)" aria-label="Close menu">✕</button>
-      </div>
+<header>
+<div class="logo">✦ StudyFlow <span>AI</span></div>
+<div><button class="btn" onclick="alert('Upload feature - Select a file below')">+ Upload Material</button></div>
+</header>
 
-      <nav class="sidebar-nav">
-        <div class="nav-section-label">Workspace</div>
-        <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
-          <span>🏠</span><span>Dashboard</span>
-        </button>
-        <button class="nav-item" data-view="materials" onclick="switchView('materials', {subject: 'All', folder: 'All'})">
-          <span>📄</span><span>All Materials</span>
-          <span class="nav-count" id="navTotalCount">0</span>
-        </button>
-        <button class="nav-item" data-view="planner" onclick="switchView('planner')">
-          <span>🗓️</span><span>Study Planner</span>
-          <span class="nav-count" id="navPendingCount">0</span>
-        </button>
+<div class="container">
+<div class="hero">
+<span class="pill">✨ AI-POWERED STUDY ORGANIZER</span>
+<h1>Organize, Summarize &<br><b>Master Your Subjects</b></h1>
+<p>Upload notes, PDFs and PPTs. AI organizes them, summarizes them and creates quizzes for you.</p>
+<button class="btn" onclick="document.getElementById('file').click()">Upload Your First Material →</button>
+<input type="file" id="file" hidden onchange="addFile(this)">
+<p style="font-size:12px;margin-top:12px">✓ No sign-up needed &nbsp; ✓ Free for students &nbsp; ✓ Works offline</p>
+</div>
 
-        <div class="nav-section-label">Smart Folders</div>
-        <button class="nav-item" data-folder="Notes" onclick="switchView('materials', {folder: 'Notes', subject: 'All'})">
-          <span>📝</span><span>Notes</span>
-          <span class="nav-count" id="countNotes">0</span>
-        </button>
-        <button class="nav-item" data-folder="Question Papers" onclick="switchView('materials', {folder: 'Question Papers', subject: 'All'})">
-          <span>📋</span><span>Question Papers</span>
-          <span class="nav-count" id="countQuestionPapers">0</span>
-        </button>
-        <button class="nav-item" data-folder="Assignments" onclick="switchView('materials', {folder: 'Assignments', subject: 'All'})">
-          <span>📌</span><span>Assignments</span>
-          <span class="nav-count" id="countAssignments">0</span>
-        </button>
-        <button class="nav-item" data-folder="Important" onclick="switchView('materials', {folder: 'Important', subject: 'All'})">
-          <span>⭐</span><span>Important</span>
-          <span class="nav-count" id="countImportant">0</span>
-        </button>
+<div class="grid">
+<div class="card"><div class="big">12</div><div class="small">Total Materials</div><div class="progress"><div class="bar" style="width:70%"></div></div></div>
+<div class="card"><div class="big">3</div><div class="small">Subjects • 4 Topics</div><div class="progress"><div class="bar" style="width:45%;background:#22c55e"></div></div></div>
+<div class="card"><div class="big">68%</div><div class="small">Study Progress</div><div class="progress"><div class="bar" style="width:68%;background:#f97316"></div></div></div>
+</div>
 
-        <div class="nav-section-label">Subjects</div>
-        <div id="sidebarSubjects" class="sidebar-subjects"></div>
-      </nav>
+<div class="card">
+<h3>🔍 Smart Search</h3>
+<p>Search inside all your materials</p>
+<input type="text" id="search" placeholder="Search... e.g. Zener diode, Flip-flop, Motor" onkeyup="searchTopic()">
+<p id="searchResult" class="small" style="margin-top:8px"></p>
+</div>
 
-      <div class="sidebar-footer">
-        <button class="btn-ghost-sm" onclick="resetDemoData()" title="Restore sample 3-subject demo">
-          ↻ Reset Demo Data
-        </button>
-      </div>
-    </aside>
+<div class="card" style="margin-top:15px">
+<h3>📚 My Subjects</h3>
+<div id="subjectList">
+<div class="subject"><div><b>Electronic Devices</b><div class="small">5 materials • Zener Diode, PN Junction</div></div><span class="badge purple">75%</span></div>
+<div class="subject"><div><b>Digital Electronics</b><div class="small">4 materials • Flip-flops, Counters</div></div><span class="badge green">60%</span></div>
+<div class="subject"><div><b>Industrial Automation</b><div class="small">3 materials • Sensors, PLC, Conveyor</div></div><span class="badge blue">45%</span></div>
+</div>
+</div>
 
-    <!-- Main Content Area (Right) -->
-    <div class="main-area">
-      <!-- Top Bar -->
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="icon-btn mobile-only" onclick="toggleSidebar(true)" aria-label="Open menu">☰</button>
-          <div class="search-box">
-            <span class="search-icon">🔍</span>
-            <input
-              id="smartSearchInput"
-              type="text"
-              placeholder='Smart Search: e.g. "Show me Zener diode notes"'
-              autocomplete="off"
-            />
-            <button id="clearSearchBtn" class="clear-search hidden" onclick="clearSearch()" title="Clear search">✕</button>
-          </div>
-        </div>
+<div class="card" style="margin-top:15px">
+<h3>🤖 AI Summary Demo</h3>
+<p><b>Topic: Zener Diode Regulator</b><br>• Zener diode works in reverse breakdown region<br>• It keeps output voltage constant = Vz<br>• If input increases, Zener current increases to keep output stable</p>
+<button class="btn2" style="margin-top:12px" onclick="showQuiz()">Generate Quiz From This Topic →</button>
+<div id="quiz" style="display:none;margin-top:15px">
+<b>Q1. What is Vz?</b><br>
+<input type="radio" name="q1"> A) Input voltage<br>
+<input type="radio" name="q1"> B) Breakdown voltage of Zener ✓<br>
+<button class="btn" style="margin-top:10px" onclick="alert('Correct! Great job 🎉')">Check Answer</button>
+</div>
+</div>
 
-        <div class="topbar-actions">
-          <select id="subjectFilter" class="select-filter" onchange="onSubjectFilterChange(this.value)">
-            <option value="All">All Subjects</option>
-          </select>
-          <button id="themeToggleBtn" class="icon-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode" aria-label="Toggle theme">🌙</button>
-          <button class="btn-primary" onclick="openUploadModal()">
-            <span>＋</span><span>Upload Material</span>
-          </button>
-        </div>
-      </header>
+<div class="upload">
+<h3>📤 Upload Material</h3>
+<p class="small">PDF, DOCX, PPT, Images supported</p>
+<button class="btn" style="margin-top:12px" onclick="document.getElementById('file').click()">Choose File</button>
+<p id="fileName" class="small" style="margin-top:10px"></p>
+</div>
 
-      <!-- Dynamic View Container -->
-      <main class="content-body">
-        <!-- View 1: Dashboard -->
-        <section id="viewDashboard" class="view-section">
-          <div class="hero-banner">
-            <div class="hero-content">
-              <div class="hero-pill">✨ AI Study Workspace</div>
-              <h1>Organize, Summarize & Master Your Subjects</h1>
-              <p class="subtitle">Upload PDFs, slides, images, or notes — AI auto-sorts them into folders, builds simple summaries, and generates 10-question practice quizzes.</p>
-              <div class="quick-search-chips">
-                <span class="chip-label">Try Smart Search:</span>
-                <button class="search-chip" onclick="runQuickSearch('Show me Zener diode notes')">"Show me Zener diode notes"</button>
-                <button class="search-chip" onclick="runQuickSearch('Flip-Flops')">"Flip-Flops"</button>
-                <button class="search-chip" onclick="runQuickSearch('PLC Ladder Logic')">"PLC Ladder Logic"</button>
-                <button class="search-chip" onclick="runQuickSearch('Question Papers')">"Question Papers"</button>
-              </div>
-            </div>
-            <div class="hero-actions">
-              <button class="btn-primary" onclick="openUploadModal()">＋ Upload Material</button>
-              <button class="btn-secondary" onclick="switchView('planner')">🗓️ Study Planner</button>
-            </div>
-          </div>
+<div class="card" style="margin-top:15px;text-align:center">
+<h3>📅 Today's Study Plan</h3>
+<p class="small">1. Zener Diode - 30 mins &nbsp; | &nbsp; 2. Flip-flop - 25 mins &nbsp; | &nbsp; 3. Sensors - 20 mins</p>
+</div>
 
-          <div class="stats-grid">
-            <div class="stat-card stat-blue">
-              <div class="stat-top"><span class="stat-label">Total Materials</span><span class="stat-icon">📄</span></div>
-              <div class="stat-value" id="statTotalMaterials">0</div>
-              <div class="stat-hint">PDFs, DOCX, PPT, Notes & Images</div>
-            </div>
-            <div class="stat-card stat-purple">
-              <div class="stat-top"><span class="stat-label">Active Subjects</span><span class="stat-icon">📚</span></div>
-              <div class="stat-value" id="statSubjectsCount">0</div>
-              <div class="stat-hint">Auto-organized by AI</div>
-            </div>
-            <div class="stat-card stat-green">
-              <div class="stat-top"><span class="stat-label">Study Progress</span><span class="stat-icon">🎯</span></div>
-              <div class="stat-value" id="statProgressPct">0%</div>
-              <div class="progress-track"><div class="progress-fill" id="statProgressBar" style="width: 0%"></div></div>
-            </div>
-            <div class="stat-card stat-amber">
-              <div class="stat-top"><span class="stat-label">Upcoming Exams</span><span class="stat-icon">⏰</span></div>
-              <div class="stat-value" id="statExamsCount">0</div>
-              <div class="stat-hint" id="statNextExamHint">No exams scheduled</div>
-            </div>
-          </div>
+</div>
 
-          <div class="dashboard-columns">
-            <div class="panel">
-              <div class="panel-header">
-                <h2>Subjects Overview</h2>
-                <span class="badge-muted">Click to filter</span>
-              </div>
-              <div id="dashboardSubjectsList" class="subjects-grid"></div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-header">
-                <h2>Upcoming Exams</h2>
-                <button class="btn-link" onclick="switchView('planner')">+ Add Exam</button>
-              </div>
-              <div id="dashboardExamsList" class="exams-list"></div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header">
-              <h2>Recent Study Materials</h2>
-              <button class="btn-link" onclick="switchView('materials', {subject: 'All', folder: 'All'})">View all →</button>
-            </div>
-            <div id="dashboardRecentList" class="materials-table-wrap"></div>
-          </div>
-        </section>
-
-        <!-- View 2: Materials List / Search Results -->
-        <section id="viewMaterials" class="view-section hidden">
-          <div class="page-header">
-            <div>
-              <h1 id="materialsHeading">All Materials</h1>
-              <p class="subtitle" id="materialsSubheading">Browse, filter, or click any material for AI Summary & Quiz.</p>
-            </div>
-            <div class="folder-pills" id="folderPills">
-              <button class="pill active" data-folder="All" onclick="setFolderFilter('All')">All</button>
-              <button class="pill" data-folder="Notes" onclick="setFolderFilter('Notes')">📝 Notes</button>
-              <button class="pill" data-folder="Question Papers" onclick="setFolderFilter('Question Papers')">📋 Question Papers</button>
-              <button class="pill" data-folder="Assignments" onclick="setFolderFilter('Assignments')">📌 Assignments</button>
-              <button class="pill" data-folder="Important" onclick="setFolderFilter('Important')">⭐ Important</button>
-            </div>
-          </div>
-
-          <div id="materialsContainer" class="materials-grid"></div>
-        </section>
-
-        <!-- View 3: Material Detail (Summary, Quiz, Content) -->
-        <section id="viewDetail" class="view-section hidden">
-          <div class="detail-topbar">
-            <button class="btn-secondary" onclick="backFromDetail()">← Back to Materials</button>
-            <div class="detail-actions">
-              <button id="detailStudiedBtn" class="btn-secondary" onclick="toggleDetailStudied()">✓ Mark as Studied</button>
-              <button class="btn-danger-outline" onclick="deleteCurrentMaterial()">Delete</button>
-            </div>
-          </div>
-
-          <div class="detail-header-card">
-            <div class="detail-badges" id="detailBadges"></div>
-            <h1 id="detailTitle">Material Title</h1>
-            <div class="detail-meta" id="detailMeta"></div>
-          </div>
-
-          <div class="detail-tabs">
-            <button class="tab-btn active" data-tab="summary" onclick="switchDetailTab('summary')">✨ AI Summary & Key Points</button>
-            <button class="tab-btn" data-tab="quiz" onclick="switchDetailTab('quiz')">🧠 AI Quiz (5 MCQs + 5 Short Qs)</button>
-            <button class="tab-btn" data-tab="content" onclick="switchDetailTab('content')">📄 Full Material</button>
-          </div>
-
-          <div id="tabSummary" class="tab-panel">
-            <div class="panel">
-              <div class="panel-header">
-                <h2>Simple English Summary</h2>
-                <button class="btn-ghost-sm" onclick="regenerateSummary()">↻ Regenerate Summary</button>
-              </div>
-              <p id="detailSummaryText" class="summary-prose"></p>
-            </div>
-
-            <div class="dashboard-columns">
-              <div class="panel">
-                <div class="panel-header"><h2>Key Points</h2></div>
-                <ul id="detailKeyPoints" class="key-points-list"></ul>
-              </div>
-              <div class="panel">
-                <div class="panel-header"><h2>Important Definitions</h2></div>
-                <div id="detailDefinitions" class="definitions-list"></div>
-              </div>
-            </div>
-          </div>
-
-          <div id="tabQuiz" class="tab-panel hidden">
-            <div class="panel">
-              <div class="panel-header">
-                <div>
-                  <h2>Interactive AI Quiz</h2>
-                  <p class="subtitle">5 Multiple Choice Questions + 5 Short Answer Questions</p>
-                </div>
-                <div class="quiz-header-actions">
-                  <span id="quizScoreBadge" class="badge-score hidden">Score: 0/5</span>
-                  <button class="btn-ghost-sm" onclick="regenerateQuiz()">↻ New Quiz</button>
-                </div>
-              </div>
-
-              <h3 class="quiz-section-title">Part A: Multiple Choice Questions (5)</h3>
-              <div id="quizMcqList" class="quiz-list"></div>
-              <div class="quiz-submit-row">
-                <button class="btn-primary" onclick="checkMcqAnswers()">Check MCQ Answers</button>
-              </div>
-
-              <h3 class="quiz-section-title" style="margin-top: 28px;">Part B: Short Answer Questions (5)</h3>
-              <div id="quizShortList" class="quiz-list"></div>
-            </div>
-          </div>
-
-          <div id="tabContent" class="tab-panel hidden">
-            <div class="panel">
-              <div class="panel-header">
-                <h2>Extracted Material Content</h2>
-                <a id="detailDownloadLink" class="btn-secondary" href="#" target="_blank" rel="noopener">Open Original File ↗</a>
-              </div>
-              <div id="detailImagePreview" class="image-preview hidden"></div>
-              <pre id="detailRawContent" class="raw-content"></pre>
-            </div>
-          </div>
-        </section>
-
-        <!-- View 4: AI Study Planner -->
-        <section id="viewPlanner" class="view-section hidden">
-          <div class="page-header">
-            <div>
-              <h1>AI Study Planner</h1>
-              <p class="subtitle">Generate a personalized daily study schedule based on your exam dates and pending topics.</p>
-            </div>
-          </div>
-
-          <div class="dashboard-columns">
-            <div class="panel">
-              <div class="panel-header"><h2>Add Upcoming Exam</h2></div>
-              <form id="examForm" class="stack-form" onsubmit="handleAddExam(event)">
-                <div class="form-row">
-                  <label>Subject
-                    <input type="text" id="examSubject" placeholder="e.g. Electronic Devices" required />
-                  </label>
-                  <label>Exam Date
-                    <input type="date" id="examDate" required />
-                  </label>
-                </div>
-                <label>Exam Title
-                  <input type="text" id="examTitle" placeholder="e.g. End-Sem Exam" required />
-                </label>
-                <label>Focus Notes (optional)
-                  <input type="text" id="examNotes" placeholder="e.g. Revise Zener diode & BJT" />
-                </label>
-                <button type="submit" class="btn-primary">Add Exam</button>
-              </form>
-              <div id="plannerExamsList" class="exams-list" style="margin-top: 16px;"></div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-header">
-                <h2>Generate Daily Schedule</h2>
-              </div>
-              <div class="planner-controls">
-                <label>Study Hours per Day
-                  <select id="dailyHoursSelect" class="select-filter">
-                    <option value="1">1 hour / day</option>
-                    <option value="2" selected>2 hours / day</option>
-                    <option value="3">3 hours / day</option>
-                    <option value="4">4 hours / day</option>
-                  </select>
-                </label>
-                <button class="btn-primary" onclick="generateStudyPlan()">✨ Generate AI Study Plan</button>
-              </div>
-              <p class="subtitle" style="margin-top: 10px;">
-                The AI prioritizes unstudied and important materials whose exams are closest.
-              </p>
-              <div id="studyPlanTimeline" class="plan-timeline" style="margin-top: 16px;"></div>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  </div>
-
-  <!-- Upload Material Modal -->
-  <div id="uploadModal" class="modal-overlay hidden" onclick="if(event.target===this) closeUploadModal()">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>Upload Study Material</h2>
-        <button class="icon-btn" onclick="closeUploadModal()">✕</button>
-      </div>
-      <form id="uploadForm" onsubmit="handleUploadSubmit(event)">
-        <div class="drop-zone" id="dropZone">
-          <input type="file" id="fileInput" name="file" accept=".pdf,.docx,.doc,.ppt,.pptx,.txt,.md,.png,.jpg,.jpeg,.webp,.gif" />
-          <div class="drop-zone-text">
-            <strong>Click to choose a file</strong> or drag & drop here
-            <span>Supports PDF, DOCX, PPT/PPTX, Images (PNG/JPG), and TXT/MD</span>
-          </div>
-          <div id="selectedFileName" class="selected-file hidden"></div>
-        </div>
-
-        <div class="form-divider"><span>OR paste text notes directly</span></div>
-
-        <label>Title (optional — AI detects if blank)
-          <input type="text" id="uploadTitle" name="title" placeholder="e.g. Zener Diode Voltage Regulator" />
-        </label>
-
-        <div class="form-row">
-          <label>Subject
-            <input type="text" id="uploadSubject" name="subject" placeholder="Auto-detect by AI" />
-          </label>
-          <label>Folder
-            <select id="uploadFolder" name="folder">
-              <option value="Auto">Auto-detect by AI</option>
-              <option value="Notes">Notes</option>
-              <option value="Question Papers">Question Papers</option>
-              <option value="Assignments">Assignments</option>
-              <option value="Important">Important</option>
-            </select>
-          </label>
-        </div>
-
-        <label>Notes / Text Content (optional if uploading a file)
-          <textarea id="uploadNoteText" name="note_text" rows="5" placeholder="Paste your lecture notes, formulas, or key concepts here..."></textarea>
-        </label>
-
-        <div class="modal-footer">
-          <button type="button" class="btn-secondary" onclick="closeUploadModal()">Cancel</button>
-          <button type="submit" id="uploadSubmitBtn" class="btn-primary">Upload & Auto-Organize ✨</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
-  <div id="toast" class="toast hidden"></div>
-
-  <script src="/static/js/app.js"></script>
+<script>
+function addFile(el){
+  if(el.files[0]){
+    document.getElementById('fileName').innerText = "Uploaded: " + el.files[0].name + " - AI is organizing it... ✅";
+    alert("File Uploaded: " + el.files[0].name + "\nAI has organized it into Electronic Devices folder!");
+  }
+}
+function searchTopic(){
+  let v=document.getElementById('search').value.toLowerCase();
+  let r=document.getElementById('searchResult');
+  if(v.includes('zener')) r.innerText="Found: Electronic Devices > Zener Diode Notes.pdf";
+  else if(v.includes('flip')) r.innerText="Found: Digital Electronics > Flip-flop Notes.pdf";
+  else if(v.includes('sensor')||v.includes('motor')) r.innerText="Found: Industrial Automation > Sensors.pdf";
+  else if(v=="") r.innerText="";
+  else r.innerText="Searching in your materials... No exact match, try Zener / Flip-flop / Sensor";
+}
+function showQuiz(){document.getElementById('quiz').style.display='block';}
+</script>
 </body>
 </html>
